@@ -119,6 +119,7 @@ simple-trace-db will transform the OTLP spans it receives into "Simple Span" for
 - some common fields are extracted for easy of use:
   - `serviceName` is extracted from the `service.name` resource attribute as a key for the span.
   - `durationMs` is calculated from the `startTime` and `endTime` span attributes.
+- Span events (such as `exception` events) are kept in an `events` array of `{name, time, attributes}`, in the order reported. `time` is formatted like `startTime`, and `attributes` is a flat map like `spanAttributes` (e.g. `exception.type`, `exception.message`, `exception.stacktrace`). The field is omitted for spans with no events, so those spans look exactly as before. Query it with JMESPath, e.g. `events[?name=='exception']`.
 
 This format is not most compact and efficient for storage; it duplicates some data per span, and uses strings instead of ints or enums. Since this DB is designed for tests with very few spans, the simplicity and readability of the data is more important than the efficiency of the storage.
 

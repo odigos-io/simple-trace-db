@@ -92,6 +92,22 @@ export interface SimpleSpan {
   // if the span status is set as error, this field can contain a human readable message about the error.
   // it is not guaranteed to be present, even if spanStatusError is true.
   spanStatusMessage?: string;
+
+  // the events recorded on this span, in the order they were reported (e.g. exception events).
+  // the field is omitted entirely for spans that have no events, so those spans keep their original JSON shape.
+  events?: SimpleSpanEvent[];
+}
+
+export interface SimpleSpanEvent {
+  // the event name, e.g. "exception".
+  name: string;
+
+  // the time the event occurred, in the same format as startTime and endTime.
+  time: string;
+
+  // event attributes as a key-value map, flattened the same way as span attributes.
+  // e.g. an exception event carries "exception.type", "exception.message" and "exception.stacktrace".
+  attributes: { [key: string]: SimpleAnyValue };
 }
 
 const otlpSpanKindToSimpleSpanKind = (kind: Span_SpanKind): SpanKind => {
@@ -257,6 +273,13 @@ export const traceServiceRequestToSimpleSpans = (
           spanStatusError,
           spanStatusMessage: span.status?.message || undefined,
         };
+        if (span.events && span.events.length > 0) {
+          simpleSpan.events = span.events.map((event) => ({
+            name: event.name,
+            time: nanosToFullISOString(event.timeUnixNano),
+            attributes: otlpAttributesToMap(event.attributes),
+          }));
+        }
         spans.push(simpleSpan);
       }
     }
