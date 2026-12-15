@@ -5,6 +5,7 @@
   "repository": "git@github.com:odigos-io/simple-trace-db.git",
   "scripts": {
     "compile": "tsc",
+    "test": "tsc && node --test build/test/*.test.js",
     "start": "ts-node-dev --respawn src/index.ts",
     "playground": "ts-node-dev --respawn playground/index.ts"
   },
